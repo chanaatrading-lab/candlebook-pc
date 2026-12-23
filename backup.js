@@ -82,19 +82,19 @@ async function autoBackup() {
   if (BK.pc) { try { await backupToPC(false); } catch { } }
 }
 
-function backupCard() {
-  const lastPC = BK.last('pc'), lastDr = BK.last('drive');
-  return `<div class="card"><h3>Backups</h3>
-    <label class="switch"><input type="checkbox" id="bk_drive" ${BK.drive ? 'checked' : ''} ${S.demo ? 'disabled' : ''}><span></span><div><b>Daily copy in Google Drive</b><div class="mute small">A dated copy in the Candlebook folder once a day. The phone makes the same copies, so there are no doubles. Last 7 kept.${lastDr ? ' Last: ' + shortDay(lastDr) + '.' : ''}</div></div></label>
-    <label class="switch"><input type="checkbox" id="bk_pc" ${BK.pc ? 'checked' : ''} ${!BK.supported || S.demo ? 'disabled' : ''}><span></span><div><b>Daily backup to a folder on this PC</b><div class="mute small">${!BK.supported ? 'Needs Chrome or Edge.' : BK.pc ? `Saves <code>candlebook-date.json</code> into <b>${esc(BK.folderName || 'your folder')}</b> once a day while the app is open. Last 30 kept.${lastPC ? ' Last: ' + shortDay(lastPC) + '.' : ''}` : 'Pick a folder once, for example Documents\\Candlebook backups or a OneDrive folder.'}</div></div></label>
-    ${BK.pc && BK.needsOK ? `<div class="guard">Windows needs your OK to write to the backup folder again. <button class="link" data-act="bkAllow">Allow</button></div>` : ''}
-    <div class="actions">${BK.supported && !S.demo ? `<button class="btn soft" data-act="bkFolder">${BK.pc ? 'Change folder' : 'Choose folder'}</button>${BK.pc ? '<button class="btn soft" data-act="bkNow">Back up now</button>' : ''}` : ''}<span class="grow"></span><button class="btn soft" data-act="bkDownload">Download backup</button></div>
-    <p class="mute small">Backups include trades, accounts, payouts, lot size history and Money. Screenshots stay in your Drive folder.</p>
-  </div>`;
+function viewBackup() {
+  const lastPC = BK.last('pc'), lastDr = BK.last('drive'), sw = (id, on, off, t, sub) => `<label class="sw"><span class="ic plain" style="--s:40px">${ico(id === 'bk_drive' ? 'cloud' : 'folder', 22)}</span><span class="tx"><b>${t}</b><small>${sub}</small></span><input type="checkbox" id="${id}" ${on ? 'checked' : ''} ${off ? 'disabled' : ''}><i></i></label>`;
+  return head('Google Drive backup') + `<div class="cols"><div><div class="card"><div style="display:flex;align-items:center;gap:13px"><span class="ic" style="--s:48px;background:var(--tint);color:var(--blue)">${ico('cloud', 27, 2)}</span><span class="tx"><b style="font-size:19px;font-weight:700">Google Drive</b><small>${S.demo ? 'Sample trades, not connected' : `Synced ${S.lastSync ? new Date(S.lastSync).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) : 'just now'}`}</small></span></div>
+      <button class="btn w" style="margin-top:14px" data-act="refresh">Sync now</button></div><p class="hint">Everything you change here is saved to Google Drive right away, in the same file as your iPhone.</p>
+      ${sec('Runs by itself')}<div class="list">${sw('bk_drive', BK.drive, S.demo, 'A copy each day in Google Drive', `Keeps the last 7. The same copies as your iPhone.${lastDr ? ' Last one ' + near(lastDr).toLowerCase() + '.' : ''}`)}${sw('bk_pc', BK.pc, !BK.supported || S.demo, 'A copy each day on this PC', !BK.supported ? 'Works in Chrome and Edge.' : BK.pc ? `Goes into the folder "${esc(BK.folderName || 'you picked')}", keeps the last 30.${lastPC ? ' Last one ' + near(lastPC).toLowerCase() + '.' : ''}` : 'Pick a folder once. A OneDrive folder works too.')}</div>
+      ${BK.pc && BK.needsOK ? `<div class="guard mt"><span class="grow">Windows wants your OK to write to the backup folder again.</span><button class="btn" data-act="bkAllow">Allow</button></div>` : ''}
+      ${BK.supported && !S.demo && BK.pc ? '<div class="rowb mt"><button class="btn soft w" data-act="bkFolder">Change folder</button><button class="btn soft w" data-act="bkNow">Copy now</button></div>' : ''}</div>
+    <div>${sec('As a file')}<div class="list"><button class="li" data-act="bkDownload"><span class="ic plain">${ico('save', 21)}</span><span class="tx"><b>Save a backup file</b><small>Trades, accounts, saved sizes and money</small></span>${ico('cright', 18, 2.4)}</button></div>
+      <p class="hint">Chart pictures stay in your Candlebook folder in Drive. To go back to an older day, use Google Drive backup in the iPhone app.</p></div></div>`;
 }
 document.addEventListener('change', e => {
-  if (e.target.id === 'bk_drive') { BK.drive = e.target.checked; if (BK.drive) autoBackup(); toast(BK.drive ? 'Daily Drive copy on' : 'Daily Drive copy off'); }
-  if (e.target.id === 'bk_pc') { if (e.target.checked) { e.target.checked = false; pickFolder(); } else { BK.pc = false; toast('PC backup off'); render(); } }
+  if (e.target.id === 'bk_drive') { BK.drive = e.target.checked; if (BK.drive) autoBackup(); toast(BK.drive ? 'Daily copy in Drive is on' : 'Daily copy in Drive is off'); }
+  if (e.target.id === 'bk_pc') { if (e.target.checked) { e.target.checked = false; pickFolder(); } else { BK.pc = false; toast('Daily copy on this PC is off'); render(); } }
 });
 document.addEventListener('click', e => {
   const a = e.target.closest('[data-act]'); if (!a) return;

@@ -487,13 +487,14 @@ async function refresh(quiet) {
 }
 
 // Pictures: load from Drive by the phone's picture id.
+const picJobs = {};
 async function picURL(pid) {
   if (S.pics[pid]) return S.pics[pid];
   if (S.demo) return String(pid).startsWith('DEMO') ? (S.pics[pid] = demoPic(pid)) : null;
   const fid = (S.D.driveMap || {})[pid];
-  if (!fid) return null;
-  try { const b = await api('GET', 'drive/v3/files/' + fid, { query: { alt: 'media' }, as: 'blob' }); return (S.pics[pid] = URL.createObjectURL(b)); }
-  catch { return null; }
+  if (!fid || !tokenOK()) return null;
+  return picJobs[pid] = picJobs[pid] || api('GET', 'drive/v3/files/' + fid, { query: { alt: 'media' }, as: 'blob' })
+    .then(b => (S.pics[pid] = URL.createObjectURL(b))).catch(() => null).finally(() => { delete picJobs[pid]; });
 }
 // Shrink like the phone does (longest side 1600, JPEG 80%), then upload. Returns [pictureId, driveFileId].
 async function addPicture(file, maxSide = 1600) {
