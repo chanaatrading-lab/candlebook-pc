@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Candlebook</title>
+<meta name="claude:search" content="Candlebook for PC: a desktop trading journal, lot size calculator and money tracker that reads and saves the same Google Drive file as the Candlebook iPhone app. Sidebar with Journal, Lot size and Money spaces, dashboard with equity curve, funded account progress, trades table, calendar, stats, payouts and automatic backups. Dark trading look with blue, purple and green accents.">
+<meta name="theme-color" content="#0d0f14">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#eef1f5,#0d0f14);--side:light-dark(#fff,#12151c);--card:light-dark(#fff,#171b24);--card2:light-dark(#f2f4f8,#1f2430);--ink:light-dark(#10131a,#eef1f6);--mute:light-dark(#5d6575,#8b93a5);--line:light-dark(#e1e5ec,#262c38);--blue:#2f6bff;--purple:#8a4dff;--money:#14965a;--win:light-dark(#0f9f58,#2ecf7f);--loss:light-dark(#d93838,#ff6b6b);--acc:#2f6bff}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,h4{font-family:"Inter Tight",Inter,sans-serif;margin:0;line-height:1.15}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.num{font-variant-numeric:tabular-nums}.win{color:var(--win)}.loss{color:var(--loss)}.mute{color:var(--mute)}.small{font-size:13px}.money-c{color:var(--money)}
+code{background:var(--card2);padding:1px 5px;border-radius:5px;font-size:13px;overflow-wrap:anywhere}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+#gate{min-height:100vh;display:grid;place-items:center;padding:24px;background:radial-gradient(1200px 600px at 20% 0%,#1b2550 0,transparent 60%),radial-gradient(900px 500px at 100% 100%,#1d3a2a 0,transparent 55%),#0b0d13;color:#eef1f6}
+.gatebox{max-width:440px;text-align:center}
+.gatebox h1{font-size:44px;margin:18px 0 8px}
+.gatebox p{color:#a5adbf;margin:0 0 22px}
+.gl{width:84px;height:84px;border-radius:22px;background:linear-gradient(145deg,#1a2240,#0b0e18);display:grid;place-items:center;margin:auto;box-shadow:0 10px 40px #2f6bff33}
+.gbtn{background:#fff;color:#1f1f1f;border:0;border-radius:12px;padding:12px 22px;font-weight:600;display:inline-flex;gap:10px;align-items:center;min-height:48px}
+.gbtn:disabled{opacity:.6}
+#gateMsg{margin-top:16px;color:#a5adbf;min-height:1.5em}
+</style>
+<div id="gate" hidden><div class="gatebox">
+  <div class="gl"><svg width="52" height="52" viewBox="0 0 22 22"><rect x="2" y="14" width="5" height="5" rx="1.2" fill="#2f6bff"/><rect x="8.5" y="9" width="5" height="10" rx="1.2" fill="#8a4dff"/><rect x="15" y="3" width="5" height="16" rx="1.2" fill="#14c26a"/></svg></div>
+  <h1>Candlebook</h1>
+  <p>Your journal, lot size and money tracker on the PC. Sign in with the Google account your iPhone backs up to.</p>
+  <button class="gbtn" id="gateBtn"><svg width="18" height="18" viewBox="0 0 48 48"><path fill="#FFC107" d="M43.6 20.1H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.6-.4-3.9z"/><path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-7.9l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.1H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C37 39.2 44 34 44 24c0-1.3-.1-2.6-.4-3.9z"/></svg>Sign in with Google</button>
+  <div id="gateMsg"></div>
+</div></div>
+
+<style>
+.app{display:grid;grid-template-columns:236px minmax(0,1fr);min-height:100vh}
+aside{background:var(--side);border-right:1px solid var(--line);padding:18px 14px;display:flex;flex-direction:column;gap:16px;position:sticky;top:0;height:100vh;overflow-y:auto}
+.brand{display:flex;align-items:center;gap:10px;font:700 18px "Inter Tight",sans-serif}
+.logo{width:34px;height:34px;border-radius:10px;background:linear-gradient(145deg,#1a2240,#0b0e18);display:grid;place-items:center;flex:none}
+.brand small{display:block;font:500 12px Inter,sans-serif;color:var(--mute)}
+#nav{display:flex;flex-direction:column;gap:14px}
+.space{display:flex;flex-direction:column;gap:2px}
+.space>b{font-size:12px;color:var(--mute);font-weight:600;padding:0 10px 4px;display:flex;align-items:center;gap:8px}
+.space>b i{width:8px;height:8px;border-radius:50%}
+.nav{display:flex;align-items:center;gap:10px;padding:9px 10px;border-radius:10px;border:0;background:none;text-align:left;width:100%;font-weight:500;min-height:40px}
+.nav svg{width:18px;height:18px;flex:none;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.nav:hover{background:var(--card2)}.nav.on{background:color-mix(in srgb,var(--c) 16%,transparent);color:var(--c)}
+.sync{margin-top:auto;background:var(--card2);border-radius:12px;padding:12px;font-size:13px}
+.sync b{display:flex;align-items:center;gap:7px}
+.dot{width:8px;height:8px;border-radius:50%;background:var(--win);flex:none}.dot.busy{background:#f59e0b;animation:pulse 1s infinite}.dot.bad{background:var(--loss)}
+@keyframes pulse{50%{opacity:.3}}
+main{padding:22px 28px 60px;max-width:1400px;width:100%}
+#demoBar{background:color-mix(in srgb,var(--purple) 18%,var(--card));border:1px solid color-mix(in srgb,var(--purple) 40%,transparent);border-radius:12px;padding:10px 14px;margin-bottom:14px;font-size:14px}
+.top{display:flex;align-items:center;gap:10px;margin-bottom:14px;flex-wrap:wrap}
+.top h1{font-size:30px;flex:1;min-width:200px}
+.pill{background:var(--card2);border:1px solid var(--line);border-radius:999px;padding:3px 11px;font-size:13px;font-weight:500;white-space:nowrap}
+.btn{background:var(--acc);color:#fff;border:0;border-radius:11px;padding:9px 16px;font-weight:600;min-height:40px;white-space:nowrap}
+.btn:disabled{opacity:.6}
+.btn.soft{background:var(--card2);color:var(--ink);border:1px solid var(--line)}
+.btn.money{background:var(--money)}.btn.soft.danger{color:var(--loss)}.btn.danger-solid{background:var(--loss)}
+.link{background:none;border:0;color:var(--acc);font-weight:600;padding:0;font-size:13px}
+.icon-btn{background:none;border:0;color:var(--mute);width:32px;height:32px;border-radius:8px}.icon-btn:hover{background:var(--card2);color:var(--loss)}
+.grid{display:grid;gap:14px}.mt{margin-top:14px}.mb{margin-bottom:14px}
+.col{display:flex;flex-direction:column;gap:14px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px 18px}
+.card h3{font-size:15px;margin-bottom:10px;display:flex;justify-content:space-between;align-items:center;gap:8px}
+.card h4{font-size:14px;margin:16px 0 6px}
+.kpis{grid-template-columns:repeat(4,minmax(0,1fr))}
+.kpi small{color:var(--mute);font-size:13px}.kpi div{font:600 26px "Inter Tight",sans-serif;margin-top:2px;overflow-wrap:anywhere}.kpi em{font-style:normal;font-size:12px;color:var(--mute)}
+.two{grid-template-columns:minmax(0,1.6fr) minmax(0,1fr)}
+.three{grid-template-columns:repeat(auto-fill,minmax(320px,1fr));align-items:start}
+.cards{grid-template-columns:repeat(auto-fill,minmax(300px,1fr));align-items:start}
+.row{display:flex;align-items:center;gap:10px;padding:9px 0;border-top:1px solid var(--line)}
+.card .row:first-of-type,h3+.row,h4+.row{border-top:0}
+.row.click{cursor:pointer;border-radius:8px}.row.click:hover{background:var(--card2)}
+.grow{flex:1}.r{text-align:right}
+.dir{width:24px;height:24px;border-radius:7px;display:inline-grid;place-items:center;color:#fff;font-size:12px;font-weight:800;flex:none;vertical-align:middle}
+.dir.l{background:#0d8c4d}.dir.s{background:#cc3338}
+.bar{height:8px;border-radius:6px;background:var(--card2);overflow:hidden}.bar i{display:block;height:100%;border-radius:6px}
+.meter{margin-bottom:12px}.meter>div:first-child{display:flex;justify-content:space-between;gap:8px;font-size:14px;margin-bottom:4px}
+.hrow{display:grid;grid-template-columns:110px minmax(0,1fr) 80px;gap:10px;align-items:center;margin-bottom:8px}.hrow b{text-align:right}
+.steps{display:flex;gap:6px;margin:4px 0 14px}.steps span{flex:1;height:6px;border-radius:4px;background:var(--card2)}.steps .d{background:var(--purple)}.steps .c{background:var(--blue)}
+.big{font:700 34px/1.1 "Inter Tight",sans-serif;margin:6px 0}.big2{font:700 24px "Inter Tight",sans-serif}.huge{font:700 64px/1 "Inter Tight",sans-serif;color:var(--purple)}
+.guard{background:color-mix(in srgb,#f59e0b 14%,var(--card));border:1px solid color-mix(in srgb,#f59e0b 40%,transparent);border-radius:12px;padding:10px 14px;margin-bottom:12px;font-size:14px}
+.guard.red{background:color-mix(in srgb,var(--loss) 14%,var(--card));border-color:color-mix(in srgb,var(--loss) 45%,transparent)}
+.chart{width:100%;display:block}
+.empty p{margin:0}
+.chart text{font-family:Inter,sans-serif}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th{font-size:12px;color:var(--mute);font-weight:600;text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);white-space:nowrap}
+td{padding:9px 10px;border-bottom:1px solid var(--line)}
+tbody tr:hover{background:var(--card2);cursor:pointer}
+td.r,th.r{text-align:right}
+.scroll{overflow-x:auto}
+.filters{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px;align-items:center}
+.filters select,.filters input{background:var(--card2);border:1px solid var(--line);border-radius:10px;padding:8px 10px;min-height:40px;font-size:14px}
+.filters input{flex:1;min-width:200px}
+.top-filters{margin-bottom:14px}.top-filters select{background:var(--card)}
+.seg{display:inline-flex;background:var(--card2);border:1px solid var(--line);border-radius:11px;padding:3px;gap:3px;flex-wrap:wrap}
+.seg button{border:0;background:none;padding:6px 13px;border-radius:8px;font-weight:600;min-height:34px;font-size:14px}
+.seg button.on{background:var(--card);box-shadow:0 1px 3px #0003;color:var(--acc)}
+.cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px}
+.cal>b{font-size:12px;color:var(--mute);text-align:center;font-weight:600}
+.day{background:var(--card2);border:1px solid transparent;border-radius:10px;min-height:88px;padding:7px 8px;font-size:12px;display:flex;flex-direction:column;align-items:flex-start;text-align:left}
+.day:hover{border-color:var(--line)}.day.now{border-color:var(--acc)}
+.day.g{background:color-mix(in srgb,var(--win) 14%,var(--card2))}.day.r{background:color-mix(in srgb,var(--loss) 14%,var(--card2))}
+.day strong{margin-top:auto;font-size:14px}.day.x{background:none}
+.form{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.form.f3{grid-template-columns:repeat(3,minmax(0,1fr))}
+.full{grid-column:1/-1}
+label{display:flex;flex-direction:column;gap:5px;font-size:13px;color:var(--mute);font-weight:500}
+label input,label select,label textarea{background:var(--card2);border:1px solid var(--line);border-radius:10px;padding:9px 11px;font-size:16px;color:var(--ink);min-height:44px;width:100%}
+label textarea{resize:vertical;min-height:80px}
+label.check{flex-direction:row;align-items:center;gap:8px;color:var(--ink);font-size:14px}
+label.check input{width:18px;height:18px;min-height:0}
+.lbl{display:block;font-size:13px;color:var(--mute);font-weight:500;margin-bottom:6px}
+.seg.full{display:flex}.seg.full button{flex:1}
+#f_dir .on.l{background:#0d8c4d;color:#fff}#f_dir .on.s{background:#cc3338;color:#fff}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{border:1px solid var(--line);background:var(--card2);border-radius:999px;padding:5px 12px;font-size:13px;min-height:32px}
+.chip.on{background:color-mix(in srgb,var(--acc) 18%,var(--card2));border-color:var(--acc);color:var(--acc)}
+.chip.badable.on,.chip.bad{background:color-mix(in srgb,var(--loss) 16%,var(--card2));border-color:var(--loss);color:var(--loss)}
+.stars{display:flex;gap:2px}.stars button{border:0;background:none;font-size:24px;color:var(--line);padding:0 2px;min-height:40px}.stars button.on{color:#f5b301}
+.shotsEdit{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.thumbs{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:8px}
+.thumb{position:relative;width:120px;height:80px;border-radius:9px;overflow:hidden;background:var(--card2)}
+.thumb img{width:100%;height:100%;object-fit:cover}.thumb .ph{display:grid;place-items:center;height:100%;font-size:12px;color:var(--mute)}
+.thumb button{position:absolute;top:4px;right:4px;width:24px;height:24px;border-radius:50%;border:0;background:#000a;color:#fff;font-size:12px}
+.drop{border:1.5px dashed var(--line);border-radius:10px;padding:14px;text-align:center;cursor:pointer;color:var(--mute);font-size:13px}
+.drop:hover,.drop.over{border-color:var(--acc);color:var(--acc)}
+dialog{border:1px solid var(--line);border-radius:18px;background:var(--card);color:var(--ink);padding:22px 24px;width:min(520px,94vw);max-height:90vh;overflow-y:auto}
+dialog.wide{width:min(940px,96vw)}
+dialog::backdrop{background:#000a}
+dialog h2{font-size:22px;margin-bottom:12px}
+#dlgClose{position:sticky;float:right;top:0;margin:-8px -10px 0 0;z-index:2}
+.dhead{display:flex;gap:12px;align-items:center;margin-bottom:14px}.dhead .dir{width:36px;height:36px;font-size:18px;border-radius:10px}.dhead h2{margin:0}
+.dl{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:8px 18px}
+.dl div{display:flex;justify-content:space-between;gap:8px;border-bottom:1px solid var(--line);padding:6px 0;font-size:14px}.dl span{color:var(--mute)}.dl b{text-align:right}
+.notes{white-space:pre-wrap;background:var(--card2);border-radius:10px;padding:10px 12px;margin:0 0 8px}
+.shots{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:10px}
+.shots figure{margin:0}.shots img{width:100%;border-radius:10px;display:block}.shots .ph{height:150px;border-radius:10px;background:var(--card2);display:grid;place-items:center;color:var(--mute);font-size:13px}
+.shots figcaption{font-size:12px;color:var(--mute);margin-top:3px}
+.actions{display:flex;gap:8px;align-items:center;margin-top:16px;flex-wrap:wrap}
+.result{display:flex;flex-direction:column;justify-content:center}
+.switch{flex-direction:row;align-items:flex-start;gap:12px;color:var(--ink);font-size:14px;padding:10px 0;border-top:1px solid var(--line);cursor:pointer}
+.switch:first-of-type{border-top:0}
+.switch input{position:absolute;opacity:0;width:1px;height:1px}
+.switch>span{flex:none;width:44px;height:26px;border-radius:13px;background:var(--line);position:relative;transition:background .2s;margin-top:2px}
+.switch>span::after{content:"";position:absolute;top:3px;left:3px;width:20px;height:20px;border-radius:50%;background:#fff;transition:left .2s;box-shadow:0 1px 3px #0004}
+.switch input:checked+span{background:var(--win)}.switch input:checked+span::after{left:21px}
+.switch input:focus-visible+span{outline:2px solid var(--acc);outline-offset:2px}
+.switch input:disabled+span{opacity:.5}
+.badge{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;color:#fff;font-size:11px;font-weight:800;flex:none}
+details summary{cursor:pointer;margin-top:10px}
+ul{padding-left:18px;margin:0}li{margin-bottom:6px}
+.toast{position:fixed;bottom:22px;left:50%;transform:translate(-50%,30px);background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:12px;font-weight:500;opacity:0;pointer-events:none;transition:.25s;z-index:99;max-width:90vw}
+.toast.show{opacity:1;transform:translate(-50%,0)}.toast.bad{background:var(--loss);color:#fff}
+@media(max-width:1100px){.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.two{grid-template-columns:minmax(0,1fr)}.form.f3{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:760px){.app{grid-template-columns:minmax(0,1fr)}aside{position:static;height:auto;padding:10px}#nav{flex-direction:row;flex-wrap:wrap;gap:4px}.space{flex-direction:row;flex-wrap:wrap}.space>b,.nav span,.brand{display:none}.sync{margin:0}main{padding:16px}.form,.form.f3,.shotsEdit{grid-template-columns:minmax(0,1fr)}.hrow{grid-template-columns:80px minmax(0,1fr) 70px}}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;color:var(--mute)}.stack td:empty{display:none}}
+</style>
+<div class="app" id="app" hidden>
+<aside>
+  <div class="brand"><div class="logo"><svg width="22" height="22" viewBox="0 0 22 22"><rect x="2" y="14" width="5" height="5" rx="1.2" fill="#2f6bff"/><rect x="8.5" y="9" width="5" height="10" rx="1.2" fill="#8a4dff"/><rect x="15" y="3" width="5" height="16" rx="1.2" fill="#14c26a"/></svg></div><div>Candlebook<small id="who"></small></div></div>
+  <div id="nav"></div>
+  <div class="sync">
+    <b><span class="dot" id="syncDot"></span>Google Drive</b>
+    <div class="mute" id="syncText"></div>
+    <button class="btn soft" id="syncBtn" style="margin-top:8px;width:100%">Sync now</button>
+  </div>
+</aside>
+<main><div id="demoBar" hidden><b>Sample data.</b> This copy isn't connected to Google Drive, so nothing you add is saved. Follow the setup steps to connect your own journal.</div><div id="main"></div></main>
+</div>
+
+<dialog id="dlg"><button class="icon-btn" id="dlgClose" aria-label="Close">✕</button><div id="dlgBody"></div></dialog>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+<script src="https://accounts.google.com/gsi/client" async defer></script>
+<script src="config.js"></script>
+<script src="core.js"></script>
+<script src="views.js"></script>
+<script src="backup.js"></script>
+<script src="demo.js"></script>
+<script src="app.js"></script>
+<script>if('serviceWorker' in navigator&&location.protocol==='https:'&&!location.hostname.endsWith('claude.ai')&&!location.hostname.includes('claudeusercontent'))navigator.serviceWorker.register('sw.js').catch(()=>{})</script>
+</body>
+</html>
