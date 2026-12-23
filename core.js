@@ -275,16 +275,19 @@ function initGoogle() {
       const w = tokenWaiters; tokenWaiters = [];
       if (r.error) { w.forEach(x => x.reject(new Error(r.error === 'access_denied' ? 'Google sign-in was cancelled.' : 'Google sign-in failed: ' + r.error))); return; }
       S.token = r.access_token; S.tokenExp = Date.now() + (r.expires_in - 60) * 1000;
-      try { sessionStorage.setItem('cb.tok', JSON.stringify([S.token, S.tokenExp])); localStorage.setItem('cb.signed', '1'); } catch { }
+      try { localStorage.setItem('cb.tok', JSON.stringify([S.token, S.tokenExp])); localStorage.setItem('cb.signed', '1'); } catch { }
       w.forEach(x => x.resolve(S.token));
     },
     error_callback: e => { const w = tokenWaiters; tokenWaiters = []; w.forEach(x => x.reject(new Error(e.type === 'popup_closed' ? 'The Google window was closed.' : 'Google sign-in could not open. Allow pop-ups for this page.'))); }
   });
-  try { const [t, e] = JSON.parse(sessionStorage.getItem('cb.tok') || '[]'); if (t && e > Date.now()) { S.token = t; S.tokenExp = e; } } catch { }
+  try { const [t, e] = JSON.parse(localStorage.getItem('cb.tok') || '[]'); if (t && e > Date.now()) { S.token = t; S.tokenExp = e; } } catch { }
   return true;
 }
+const tokenOK = () => !!S.token && S.tokenExp > Date.now();
+// Google sign-in windows can only open from a click, so outside a click we ask for one with a small banner.
 function getToken(interactive) {
-  if (S.token && S.tokenExp > Date.now()) return Promise.resolve(S.token);
+  if (tokenOK()) return Promise.resolve(S.token);
+  if (!interactive) { showReconnect(true); const e = new Error('Your Google session ended. Click Reconnect (one click, no password).'); e.code = 'auth'; return Promise.reject(e); }
   return new Promise((resolve, reject) => {
     tokenWaiters.push({ resolve, reject });
     if (tokenWaiters.length === 1) tokenClient.requestAccessToken({ prompt: interactive && !localStorage.getItem('cb.signed') ? 'consent' : '' });
@@ -294,7 +297,7 @@ async function api(method, path, { query, body, headers, as = 'json', retry = tr
   const t = await getToken(false);
   const url = DRIVE + path + (query ? '?' + new URLSearchParams(query) : '');
   const r = await fetch(url, { method, body, headers: Object.assign({ Authorization: 'Bearer ' + t }, headers || {}) });
-  if (r.status === 401 && retry) { S.token = null; return api(method, path, { query, body, headers, as, retry: false }); }
+  if (r.status === 401) { S.token = null; S.tokenExp = 0; if (retry) return api(method, path, { query, body, headers, as, retry: false }); }
   if (!r.ok) {
     let msg = ''; try { msg = (await r.json()).error?.message || ''; } catch { }
     const e = new Error('Google Drive error ' + r.status + (msg ? ': ' + msg : '')); e.code = r.status; throw e;
@@ -350,7 +353,7 @@ async function refresh(quiet) {
   if (S.busy) return;
   S.busy = true; setSync('Syncing…');
   try { S.D = await fetchRemote(); S.lastSync = Date.now(); setSync(); render(); if (!quiet) toast('Up to date with Drive'); }
-  catch (e) { setSync('error'); toast(e.message, true); }
+  catch (e) { setSync('error'); if (!(quiet && e.code === 'auth')) toast(e.message, true); }
   finally { S.busy = false; }
 }
 
@@ -376,4 +379,12 @@ async function addPicture(file, maxSide = 1600) {
   if (!S.folderId) await locate();
   const fid = await upload({ name: pid + '.jpg', parents: [S.folderId] }, blob, 'image/jpeg');
   return [pid, fid];
+}
+
+function showReconnect(on) {
+  const b = document.getElementById('reconnect'); if (b) b.hidden = !on;
+}
+async function reconnect() {
+  try { await getToken(true); showReconnect(false); await refresh(true); toast('Reconnected'); }
+  catch (e) { toast(e.message, true); }
 }

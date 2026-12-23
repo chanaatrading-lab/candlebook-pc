@@ -324,7 +324,8 @@ document.addEventListener('click', e => {
   }[a.dataset.act] || (() => { }))();
 });
 $('dlgClose').onclick = closeDialog;
-$('syncBtn').onclick = () => refresh();
+$('syncBtn').onclick = () => tokenOK() || S.demo ? refresh() : reconnect();
+$('reconBtn').onclick = reconnect;
 document.addEventListener('paste', e => {
   if (!TFORM?.pending || !$('tradeForm')) return;
   const files = [...(e.clipboardData?.files || [])].filter(f => f.type.startsWith('image/'));
@@ -341,11 +342,11 @@ document.addEventListener('keydown', e => {
 });
 addEventListener('hashchange', () => { const v = location.hash.slice(1); if (VIEWS[v] && v !== S.prefs.view && S.D) go(v); });
 // Stay fresh: pull from Drive when you come back to the window, and every 2 minutes while it's open.
-document.addEventListener('visibilitychange', () => { if (!document.hidden && S.D && !S.demo && Date.now() - S.lastSync > 30000 && !$('dlg').open) refresh(true); });
-setInterval(() => { if (!document.hidden && S.D && !S.demo && !$('dlg').open) refresh(true); }, 120000);
+document.addEventListener('visibilitychange', () => { if (!document.hidden && S.D && !S.demo && Date.now() - S.lastSync > 30000 && !$('dlg').open) { if (tokenOK()) refresh(true); else showReconnect(true); } });
+setInterval(() => { if (!document.hidden && S.D && !S.demo && !$('dlg').open && tokenOK()) refresh(true); }, 120000);
 
 function signOut() {
-  try { if (S.token) google.accounts.oauth2.revoke(S.token); sessionStorage.removeItem('cb.tok'); localStorage.removeItem('cb.signed'); } catch { }
+  try { if (S.token) google.accounts.oauth2.revoke(S.token); localStorage.removeItem('cb.tok'); localStorage.removeItem('cb.signed'); } catch { }
   S.token = null; S.D = null; location.reload();
 }
 
@@ -374,7 +375,8 @@ function boot() {
   }
   $('gate').hidden = false;
   $('gateBtn').onclick = connect;
-  if (S.token || localStorage.getItem('cb.signed')) connect();
+  if (tokenOK()) connect();   // still signed in from earlier today: opens straight away
+  else if (localStorage.getItem('cb.signed')) { $('gateBtn').lastChild.textContent = 'Continue with Google'; $('gateMsg').textContent = 'Welcome back. One click to open your journal.'; }
 }
 function waitForGoogle(n = 0) {
   const id = (window.CANDLEBOOK || {}).clientId || '';
